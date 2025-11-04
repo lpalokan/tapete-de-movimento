@@ -117,7 +117,7 @@
     // Global state variables
     let running = false;
     let currentTimeout = null;
-    // Programme modes: 1 = yksi väri, 2 = kaksi väriä, 3 = kaksi väriä kuvakkeilla.
+    // Programme modes: 1 = yksi väri, 2 = kaksi väriä, 3 = kaksi väriä vain kädet tai jalat, 4 = kaksi väriä kuvakkeilla.
     let programmeMode = 1;
     // Cycle delay (ms) after a 500 ms blackout.
     let cycleDelay = 3000;
@@ -198,7 +198,9 @@
       } else if (programmeMode === 2) {
         text = "Ohjelma 2: Kaksi väriä";
       } else if (programmeMode === 3) {
-        text = "Ohjelma 3: Kaksi väriä kuvakkeilla";
+        text = "Ohjelma 3: Kaksi väriä vain kädet tai jalat";
+      } else if (programmeMode === 4) {
+        text = "Ohjelma 4: Kaksi väriä kuvakkeilla";
       }
       progInd.textContent = text;
       scheduleHideIndicators();
@@ -276,6 +278,40 @@
         icon2.classList.add('icon');
         icon1.style.fontSize = newSize + "px";
         icon2.style.fontSize = newSize + "px";
+        // Only hands OR only feet (randomly chosen)
+        const iconToUse = getRandomInt(2) === 0 ? footIcon : handIcon;
+        icon1.textContent = iconToUse;
+        icon2.textContent = iconToUse;
+        segElem1.appendChild(icon1);
+        segElem2.appendChild(icon2);
+        currentTimeout = setTimeout(cycleProgramme3, cycleDelay);
+      }, 500);
+    }
+
+    function cycleProgramme4() {
+      if (!running || programmeMode !== 4) return;
+      blackoutSegments();
+      currentTimeout = setTimeout(() => {
+        if (!running || programmeMode !== 4) return;
+        let firstIndex = getRandomInt(segments.length);
+        let secondIndex;
+        do {
+          secondIndex = getRandomInt(segments.length);
+        } while (secondIndex === firstIndex);
+        const seg1 = segments[firstIndex];
+        const seg2 = segments[secondIndex];
+        const segElem1 = document.getElementById(seg1.id);
+        const segElem2 = document.getElementById(seg2.id);
+        segElem1.style.backgroundColor = seg1.color;
+        segElem2.style.backgroundColor = seg2.color;
+        // Create icons with updated size.
+        const newSize = calculateBaseIconSize() * iconScale;
+        const icon1 = document.createElement('span');
+        const icon2 = document.createElement('span');
+        icon1.classList.add('icon');
+        icon2.classList.add('icon');
+        icon1.style.fontSize = newSize + "px";
+        icon2.style.fontSize = newSize + "px";
         if (getRandomInt(2) === 0) {
           icon1.textContent = footIcon;
           icon2.textContent = footIcon;
@@ -290,7 +326,7 @@
         }
         segElem1.appendChild(icon1);
         segElem2.appendChild(icon2);
-        currentTimeout = setTimeout(cycleProgramme3, cycleDelay);
+        currentTimeout = setTimeout(cycleProgramme4, cycleDelay);
       }, 500);
     }
 
@@ -313,6 +349,30 @@
         document.getElementById(seg1.id).style.backgroundColor = seg1.color;
         document.getElementById(seg2.id).style.backgroundColor = seg2.color;
       } else if (programmeMode === 3) {
+        let firstIndex = getRandomInt(segments.length);
+        let secondIndex;
+        do {
+          secondIndex = getRandomInt(segments.length);
+        } while (secondIndex === firstIndex);
+        const seg1 = segments[firstIndex];
+        const seg2 = segments[secondIndex];
+        const segElem1 = document.getElementById(seg1.id);
+        const segElem2 = document.getElementById(seg2.id);
+        segElem1.style.backgroundColor = seg1.color;
+        segElem2.style.backgroundColor = seg2.color;
+        const icon1 = document.createElement('span');
+        const icon2 = document.createElement('span');
+        icon1.classList.add('icon');
+        icon2.classList.add('icon');
+        icon1.style.fontSize = newSize + "px";
+        icon2.style.fontSize = newSize + "px";
+        // Only hands OR only feet (randomly chosen)
+        const iconToUse = getRandomInt(2) === 0 ? footIcon : handIcon;
+        icon1.textContent = iconToUse;
+        icon2.textContent = iconToUse;
+        segElem1.appendChild(icon1);
+        segElem2.appendChild(icon2);
+      } else if (programmeMode === 4) {
         let firstIndex = getRandomInt(segments.length);
         let secondIndex;
         do {
@@ -359,6 +419,8 @@
         cycleProgramme2();
       } else if (programmeMode === 3) {
         cycleProgramme3();
+      } else if (programmeMode === 4) {
+        cycleProgramme4();
       }
     }
 
@@ -388,8 +450,8 @@
         currentTimeout = null;
       }
       clearIcons();
-      // Cycle modes: 1 -> 2 -> 3 -> 1
-      programmeMode = (programmeMode % 3) + 1;
+      // Cycle modes: 1 -> 2 -> 3 -> 4 -> 1
+      programmeMode = (programmeMode % 4) + 1;
       updateProgIndicator();
       cycleColors();
     }
